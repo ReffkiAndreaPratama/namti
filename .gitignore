@@ -1,0 +1,24 @@
+# secret & env
+.env
+.env.local
+*.env
+!.env.example
+secrets/
+*.key
+*.pem
+
+# data runtime
+stacks/*/.env
+data/
+backups/
+/var/backups/
+
+# generated
+*.log
+*.tmp
+*.swp
+*~
+
+# OS
+.DS_Store
+Thumbs.db

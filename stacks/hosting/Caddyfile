@@ -1,0 +1,7 @@
+# Caddyfile - reverse proxy + HTTPS otomatis (Let's Encrypt).
+# Konfigurasi per-situs ada di sites.d/*.caddy (dimuat otomatis).
+{
+	email {$ACME_EMAIL}
+}
+
+import /etc/caddy/sites.d/*.caddy

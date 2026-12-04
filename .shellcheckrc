@@ -1,0 +1,4 @@
+# ShellCheck config
+external-sources=true
+# variabel lintas-file (di-set di lib/*.sh, dipakai di bootstrap/scripts)
+disable=SC2034,SC1091

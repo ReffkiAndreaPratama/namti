@@ -1,0 +1,59 @@
+name: storage
+
+services:
+  # Nextcloud - penyimpanan awan pribadi (file, kalender, kontak, dll).
+  nextcloud:
+    image: nextcloud:stable
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8080:80"       # hanya localhost; reverse proxy (Caddy) untuk HTTPS
+    environment:
+      MYSQL_HOST: db
+      MYSQL_DATABASE: nextcloud
+      MYSQL_USER: nextcloud
+      MYSQL_PASSWORD: ${NEXTCLOUD_DB_PASSWORD}
+      NEXTCLOUD_ADMIN_USER: ${NEXTCLOUD_ADMIN_USER:-admin}
+      NEXTCLOUD_ADMIN_PASSWORD: ${NEXTCLOUD_ADMIN_PASSWORD}
+      NEXTCLOUD_TRUSTED_DOMAINS: ${NEXTCLOUD_TRUSTED_DOMAINS:-localhost 127.0.0.1}
+      OVERWRITEPROTOCOL: ${OVERWRITEPROTOCOL-}
+      OVERWRITEHOST: ${OVERWRITEHOST-}
+      REDIS_HOST: redis
+      REDIS_PORT: "6379"
+    volumes:
+      - nextcloud_html:/var/www/html
+    depends_on:
+      - db
+      - redis
+
+  db:
+    image: mariadb:10.11
+    restart: unless-stopped
+    command: --transaction-isolation=READ-COMMITTED --log-bin=binlog --binlog-format=ROW
+    environment:
+      MARIADB_ROOT_PASSWORD: ${NEXTCLOUD_DB_ROOT_PASSWORD}
+      MARIADB_DATABASE: nextcloud
+      MARIADB_USER: nextcloud
+      MARIADB_PASSWORD: ${NEXTCLOUD_DB_PASSWORD}
+    volumes:
+      - db_data:/var/lib/mysql
+
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+
+  # Syncthing - sinkronisasi file antar-perangkat (P2P, terenkripsi).
+  syncthing:
+    image: syncthing/syncthing
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:8384:8384"     # UI hanya localhost
+      - "22000:22000/tcp"         # sync
+      - "22000:22000/udp"         # QUIC sync
+      - "21027:21027/udp"         # local discovery
+    volumes:
+      - syncthing_data:/var/syncthing
+
+volumes:
+  nextcloud_html:
+  db_data:
+  syncthing_data:

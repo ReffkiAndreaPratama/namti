@@ -1,0 +1,40 @@
+name: ai
+
+services:
+  # Ollama - runtime LLM lokal. API OpenAI-compatible di /v1.
+  ollama:
+    image: ollama/ollama
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:11434:11434"   # hanya localhost; reverse proxy kalau mau publik
+    volumes:
+      - ollama_models:/root/.ollama
+    # --- GPU NVIDIA (opsional): uncomment blok ini + pasang NVIDIA Container Toolkit ---
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: all
+    #           capabilities: [gpu]
+
+  # Open WebUI - UI chat + agent (tool/function calling) di atas Ollama.
+  open-webui:
+    image: ghcr.io/open-webui/open-webui:main
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3000:8080"     # hanya localhost; reverse proxy kalau mau publik
+    environment:
+      OLLAMA_BASE_URL: http://ollama:11434
+      WEBUI_SECRET_KEY: ${WEBUI_SECRET_KEY}
+      WEBUI_NAME: siap-server
+      ENABLE_SIGNUP: "false"        # hanya admin pertama; buat user manual
+      WEBUI_AUTH: "true"
+    volumes:
+      - open_webui_data:/app/backend/data
+    depends_on:
+      - ollama
+
+volumes:
+  ollama_models:
+  open_webui_data:
